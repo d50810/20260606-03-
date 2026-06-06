@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 多益趨勢與 TOEIC Link 模擬測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn { transition: all 0.2s; }
+        .option-btn:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <header class="mb-8 border-b pb-4">
+            <h1 class="text-2xl font-bold text-gray-800">2026 多益趨勢與 TOEIC Link 模擬測驗</h1>
+            <p class="text-gray-600 mt-2">測驗您的備考策略與產業知識</p>
+            <p class="text-sm text-blue-600 font-semibold mt-2">By Ken</p>
+        </header>
+
+        <div id="quiz-container">
+            <div id="question-box"></div>
+            <div id="options-box" class="grid gap-3 mt-6"></div>
+            <div id="result-box" class="mt-6 p-4 rounded-lg hidden"></div>
+            <button id="next-btn" class="mt-8 w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hidden hover:bg-blue-700">下一題</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "根據 2026 年多益趨勢，聽力測驗出現了什麼顯著的「閱讀化」傾向？",
+                options: [
+                    { t: "聽力測驗大量納入以往僅在閱讀長文中出現的高階詞彙。", c: true, r: "這是聽力難度顯著提升的核心路徑之一。" },
+                    { t: "聽力測驗需要考生閱讀更多圖表。", c: false, r: "雖然情境多元化，但圖表並非聽力核心變革。" },
+                    { t: "聽力選項變得更短以利反應。", c: false, r: "測驗並未強調選項變短。" },
+                    { t: "關鍵字變成了圖片形式。", c: false, r: "聽力測驗依然以語音訊號為主。" }
+                ]
+            },
+            {
+                q: "全新 TOEIC Link™ 評量體系的主要技術特色為何？",
+                options: [
+                    { t: "多階段自適應設計 (MSA)，根據表現調整題目難度。", c: true, r: "MSA 技術能更精準且快速評估考生程度。" },
+                    { t: "總測驗時間長達 4 小時。", c: false, r: "設計目標是便捷，測驗時間控制在 90 分鐘內。" },
+                    { t: "需等待兩週才能取得成績。", c: false, r: "該系統強調快速，評分可在 48 小時內提供。" },
+                    { t: "僅限於白領辦公室情境。", c: false, r: "同樣納入了多元的職場實體操作情境。" }
+                ]
+            },
+            {
+                q: "針對閱讀 Part 7 三篇文章題型，正確的時間分配策略為何？",
+                options: [
+                    { t: "建立文章地圖，進行系統化的資訊整合。", c: true, r: "三篇文章需要交叉比對資訊，地圖化閱讀是關鍵。" },
+                    { t: "建議直接從最後一篇文章讀起。", c: false, r: "這是投機技巧，非系統性策略。" },
+                    { t: "不必先看題目，直接閱讀全部文章。", c: false, r: "題目導向式閱讀才是高效技法。" },
+                    { t: "5 分鐘內快速完成。", c: false, r: "這類題目通常需要 20-25 分鐘。" }
+                ]
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        const qBox = document.getElementById('question-box');
+        const oBox = document.getElementById('options-box');
+        const resBox = document.getElementById('result-box');
+        const nBtn = document.getElementById('next-btn');
+
+        function loadQ() {
+            const data = quizData[currentIdx];
+            qBox.innerHTML = `<h2 class="text-xl font-medium text-gray-700">${currentIdx + 1}. ${data.q}</h2>`;
+            oBox.innerHTML = '';
+            resBox.classList.add('hidden');
+            nBtn.classList.add('hidden');
+
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl border border-gray-200 hover:border-blue-500 bg-gray-50 font-medium";
+                btn.innerText = opt.t;
+                btn.onclick = () => check(opt);
+                oBox.appendChild(btn);
+            });
+        }
+
+        function check(opt) {
+            const btns = oBox.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            
+            resBox.classList.remove('hidden', 'bg-red-100', 'bg-green-100');
+            if (opt.c) {
+                score++;
+                resBox.classList.add('bg-green-100', 'text-green-800');
+                resBox.innerHTML = `<strong>答對了！</strong> ${opt.r}`;
+            } else {
+                resBox.classList.add('bg-red-100', 'text-red-800');
+                resBox.innerHTML = `<strong>解析：</strong> ${opt.r}`;
+            }
+            nBtn.classList.remove('hidden');
+        }
+
+        nBtn.onclick = () => {
+            currentIdx++;
+            if (currentIdx < quizData.length) loadQ();
+            else {
+                document.getElementById('app').innerHTML = `<h2 class="text-2xl font-bold text-center">測驗結束</h2><p class="text-center text-xl mt-4">您的得分：${score} / ${quizData.length}</p><button onclick="location.reload()" class="mt-6 w-full bg-gray-800 text-white py-3 rounded-xl">重新開始</button>`;
+            }
+        };
+
+        loadQ();
+    </script>
+</body>
+</html>
